@@ -53,7 +53,7 @@ export function ProductCard({ product, layout = 'products' }: ProductCardProps) 
                 alt={product.name}
                 loading="lazy"
                 className="absolute inset-0 w-full h-full object-cover"
-                src={product.image_url || null}
+                src={product.image_url || undefined}
               />
             )}
           </div>
@@ -110,7 +110,7 @@ export function ProductCard({ product, layout = 'products' }: ProductCardProps) 
             alt={product.name}
             loading="lazy"
             className="w-full h-full object-cover"
-            src={product.image_url || null}
+            src={product.image_url || undefined}
           />
         </Link>
         <motion.button 
