@@ -89,7 +89,7 @@ export default function ProductDetailsClient({ product }: { product: any }) {
                   setActiveImage(index);
                 }}
               >
-                {images.map((img: string, i: number) => (
+                {images.filter(Boolean).map((img: string, i: number) => (
                   <img
                     key={i}
                     src={img}

@@ -21,7 +21,7 @@ export async function getFeaturedProducts(): Promise<any[]> {
     .from('products')
     .select('*, categories(*)')
     .order('created_at', { ascending: false })
-    .limit(3);
+    .limit(6);
 
   if (error) {
     console.error('Error fetching featured products:', JSON.stringify(error, null, 2));

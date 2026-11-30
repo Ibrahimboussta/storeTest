@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { signOut } from '@/lib/supabase/actions';
+import { Logo } from '@/components/layout/Logo';
 import { 
   LayoutDashboard, 
   Package, 
@@ -46,9 +47,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         sidebarOpen ? 'translate-x-0' : '-translate-x-full'
       } lg:translate-x-0 lg:sticky lg:top-0`}>
         <div className="p-8 border-b border-outline/5 flex items-center justify-between">
-          <Link href="/" className="font-display-lg text-2xl tracking-tighter text-on-surface">
-            PANEL<span className="text-primary">.</span>
-            <span className="text-xs font-label-md uppercase tracking-[0.3em] block opacity-40">Admin</span>
+          <Link href="/" className="flex flex-col gap-1">
+            <Logo />
+            <span className="text-[10px] font-label-md uppercase tracking-[0.25em] text-on-surface-variant/50">Admin</span>
           </Link>
           <button 
             onClick={() => setSidebarOpen(false)}

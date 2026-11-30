@@ -1,19 +1,13 @@
 import type { Metadata } from "next";
-import { Inter, Hanken_Grotesk } from "next/font/google";
+// Fonts are loaded locally; Google Font imports removed due to offline build constraints
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import Toasts from '@/components/ui/Toast';
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
+// Font variables removed; using system fonts
 
-const hanken = Hanken_Grotesk({
-  variable: "--font-hanken",
-  subsets: ["latin"],
-});
+
 
 export const metadata: Metadata = {
   title: "PANEL | Gastronomie d'Exception",
@@ -28,7 +22,7 @@ export default function RootLayout({
   return (
     <html lang="fr" className="light">
       <body
-        className={`${inter.variable} ${hanken.variable} antialiased bg-surface font-body-md text-on-surface`}
+        className="antialiased bg-white font-body-md text-on-surface"
         suppressHydrationWarning
       >
         <Navbar />

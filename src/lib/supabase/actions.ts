@@ -152,12 +152,11 @@ export async function createOrder(orderData: any, cartItems: any[]) {
         status: 'En attente'
       };
 
-      // Send asynchronously without blocking the user response
-      fetch(webhookUrl, {
+      await fetch(webhookUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-      }).catch(err => console.error('Google Sheets fetch background error:', err));
+      });
 
     } catch (sheetErr) {
       console.error('Error preparing Google Sheets payload:', sheetErr);
@@ -243,11 +242,11 @@ export async function updateOrderStatus(orderId: string, status: string) {
         status: mappedStatus
       };
 
-      fetch(webhookUrl, {
+      await fetch(webhookUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-      }).catch(err => console.error('Google Sheets status sync background error:', err));
+      });
 
     } catch (sheetErr) {
       console.error('Error syncing order status to Google Sheets:', sheetErr);
@@ -291,6 +290,19 @@ export async function bulkDeleteProducts(productIds: string[]) {
   if (error) return { success: false, error: error.message };
   
   revalidatePath('/admin/products');
+  return { success: true };
+}
+
+export async function bulkDeleteOrders(orderIds: string[]) {
+  const supabase: any = await createClient();
+  
+  // First delete related order_items
+  await supabase.from('order_items').delete().in('order_id', orderIds);
+  
+  const { error } = await supabase.from('orders').delete().in('id', orderIds);
+  if (error) return { success: false, error: error.message };
+
+  revalidatePath('/admin/orders');
   return { success: true };
 }
 

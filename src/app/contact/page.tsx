@@ -17,57 +17,7 @@ export default function ContactPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
-          {/* Info Side */}
-          <div className="lg:col-span-5 space-y-12">
-            <div className="space-y-8">
-              <div className="flex gap-6">
-                <div className="w-14 h-14 bg-primary/5 rounded-2xl flex items-center justify-center text-primary shrink-0">
-                  <Mail className="w-6 h-6" />
-                </div>
-                <div>
-                  <h4 className="font-headline-md text-xl font-semibold mb-1">Email</h4>
-                  <p className="font-body-md text-on-surface-variant">contact@panel-gourmet.com</p>
-                  <p className="font-body-md text-on-surface-variant">presse@panel-gourmet.com</p>
-                </div>
-              </div>
-              <div className="flex gap-6">
-                <div className="w-14 h-14 bg-primary/5 rounded-2xl flex items-center justify-center text-primary shrink-0">
-                  <Phone className="w-6 h-6" />
-                </div>
-                <div>
-                  <h4 className="font-headline-md text-xl font-semibold mb-1">Téléphone</h4>
-                  <p className="font-body-md text-on-surface-variant">+33 (0) 1 23 45 67 89</p>
-                  <p className="font-body-md text-on-surface-variant">Lun - Ven, 9h - 18h</p>
-                </div>
-              </div>
-              <div className="flex gap-6">
-                <div className="w-14 h-14 bg-primary/5 rounded-2xl flex items-center justify-center text-primary shrink-0">
-                  <MapPin className="w-6 h-6" />
-                </div>
-                <div>
-                  <h4 className="font-headline-md text-xl font-semibold mb-1">Boutique & Atelier</h4>
-                  <p className="font-body-md text-on-surface-variant">42 Rue de l'Excellence</p>
-                  <p className="font-body-md text-on-surface-variant">75001 Paris, France</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-10 bg-surface-container-low rounded-[2rem] border border-outline/5">
-              <h4 className="font-headline-md text-xl font-semibold mb-6 flex items-center gap-3">
-                <MessageSquare className="w-5 h-5 text-primary" />
-                Suivez-nous
-              </h4>
-              <div className="flex gap-4">
-                {[MessageSquare, Mail, Globe].map((Icon, i) => (
-                  <button key={i} className="w-12 h-12 rounded-full border border-outline/10 flex items-center justify-center text-on-surface-variant hover:bg-primary hover:text-on-primary hover:border-primary transition-all">
-                    <Icon className="w-5 h-5" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
+        <div className="">
           {/* Form Side */}
           <div className="lg:col-span-7">
             <motion.div 
@@ -85,15 +35,6 @@ export default function ContactPage() {
                     <label className="font-label-md text-xs uppercase tracking-widest text-on-surface-variant">Nom</label>
                     <input type="text" className="w-full h-14 px-6 rounded-xl bg-surface-container-low border border-outline/10 focus:outline-none focus:border-primary transition-all" />
                   </div>
-                </div>
-                <div className="space-y-2">
-                  <label className="font-label-md text-xs uppercase tracking-widest text-on-surface-variant">Objet</label>
-                  <select className="w-full h-14 px-6 rounded-xl bg-surface-container-low border border-outline/10 focus:outline-none focus:border-primary transition-all appearance-none cursor-pointer">
-                    <option>Question sur les produits</option>
-                    <option>Suivi de commande</option>
-                    <option>Partenariat professionnel</option>
-                    <option>Autre</option>
-                  </select>
                 </div>
                 <div className="space-y-2">
                   <label className="font-label-md text-xs uppercase tracking-widest text-on-surface-variant">Message</label>

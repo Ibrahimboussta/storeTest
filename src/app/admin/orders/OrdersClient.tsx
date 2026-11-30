@@ -11,10 +11,13 @@ import {
   User, 
   ExternalLink,
   Loader2,
-  RefreshCw
+  RefreshCw,
+  Trash2,
+  CheckSquare,
+  Square
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { getLatestOrders, updateOrderStatus } from '@/lib/supabase/actions';
+import { getLatestOrders, updateOrderStatus, bulkDeleteOrders } from '@/lib/supabase/actions';
 import * as XLSX from 'xlsx';
 
 const ITEMS_PER_PAGE = 15;
@@ -27,6 +30,8 @@ export default function OrdersClient({ initialOrders }: { initialOrders: any[] }
   const [totalCount, setTotalCount] = useState(initialOrders.length);
   const [searchTerm, setSearchTerm] = useState('');
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const [selectedOrders, setSelectedOrders] = useState<string[]>([]);
+  const [isDeleting, setIsDeleting] = useState(false);
   const supabase = createClient();
 
   const fetchOrders = async () => {
@@ -86,6 +91,45 @@ export default function OrdersClient({ initialOrders }: { initialOrders: any[] }
       supabase.removeChannel(channel);
     };
   }, [currentPage, searchTerm]);
+
+  const toggleSelectAll = () => {
+    if (selectedOrders.length === orders.length && orders.length > 0) {
+      setSelectedOrders([]);
+    } else {
+      setSelectedOrders(orders.map(o => o.id));
+    }
+  };
+
+  const toggleSelectOrder = (orderId: string) => {
+    setSelectedOrders(prev => 
+      prev.includes(orderId) ? prev.filter(id => id !== orderId) : [...prev, orderId]
+    );
+  };
+
+  const handleDeleteSelected = async () => {
+    if (selectedOrders.length === 0) return;
+    const confirmMessage = selectedOrders.length === orders.length
+      ? `Êtes-vous sûr de vouloir supprimer TOUTES les commandes (${selectedOrders.length}) ?`
+      : `Êtes-vous sûr de vouloir supprimer ces ${selectedOrders.length} commandes ?`;
+
+    if (!window.confirm(confirmMessage)) return;
+
+    try {
+      setIsDeleting(true);
+      const res = await bulkDeleteOrders(selectedOrders);
+      if (res.success) {
+        setOrders(prev => prev.filter(o => !selectedOrders.includes(o.id)));
+        setTotalCount(prev => Math.max(0, prev - selectedOrders.length));
+        setSelectedOrders([]);
+      } else {
+        alert("Erreur lors de la suppression: " + res.error);
+      }
+    } catch (err: any) {
+      alert("Erreur: " + err.message);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const updateStatus = async (orderId: string, newStatus: string) => {
     try {
@@ -183,8 +227,8 @@ export default function OrdersClient({ initialOrders }: { initialOrders: any[] }
         </div>
       </div>
 
-      <div className="bg-white p-4 rounded-2xl border border-outline/5 shadow-sm flex gap-4">
-        <div className="relative flex-grow">
+      <div className="bg-white p-4 rounded-2xl border border-outline/5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div className="relative flex-grow min-w-[280px]">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant/40" />
           <input 
             type="text" 
@@ -194,6 +238,22 @@ export default function OrdersClient({ initialOrders }: { initialOrders: any[] }
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
+
+        {selectedOrders.length > 0 && (
+          <div className="flex items-center gap-3 bg-rose-50 px-4 py-2 rounded-xl border border-rose-200">
+            <span className="text-sm font-semibold text-rose-800">
+              {selectedOrders.length} sélectionnée{selectedOrders.length > 1 ? 's' : ''}
+            </span>
+            <button
+              onClick={handleDeleteSelected}
+              disabled={isDeleting}
+              className="flex items-center gap-2 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-label-md uppercase tracking-wider transition-all disabled:opacity-50"
+            >
+              {isDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+              Supprimer ({selectedOrders.length})
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="bg-white rounded-[2rem] border border-outline/5 shadow-sm overflow-hidden">
@@ -201,7 +261,21 @@ export default function OrdersClient({ initialOrders }: { initialOrders: any[] }
           <table className="w-full text-left">
             <thead>
               <tr className="bg-surface-container-low font-label-md text-[10px] uppercase tracking-[0.2em] text-on-surface-variant/60">
-                <th className="px-8 py-6">Commande & Client</th>
+                <th className="px-6 py-6 w-12 text-center">
+                  <button 
+                    type="button"
+                    onClick={toggleSelectAll}
+                    className="p-1 hover:bg-black/5 rounded transition-colors text-primary flex items-center justify-center mx-auto"
+                    title={selectedOrders.length === orders.length && orders.length > 0 ? "Tout désélectionner" : "Tout sélectionner"}
+                  >
+                    {orders.length > 0 && selectedOrders.length === orders.length ? (
+                      <CheckSquare className="w-4 h-4 text-primary" />
+                    ) : (
+                      <Square className="w-4 h-4 opacity-40 hover:opacity-100" />
+                    )}
+                  </button>
+                </th>
+                <th className="px-6 py-6">Commande & Client</th>
                 <th className="px-6 py-6">Coordonnées</th>
                 <th className="px-6 py-6">Produits</th>
                 <th className="px-6 py-6">Prix</th>
@@ -212,20 +286,38 @@ export default function OrdersClient({ initialOrders }: { initialOrders: any[] }
             <tbody className="divide-y divide-outline/5">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-20 text-center">
+                  <td colSpan={7} className="py-20 text-center">
                     <Loader2 className="w-10 h-10 animate-spin text-primary/20 mx-auto" />
                   </td>
                 </tr>
               ) : orders.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-20 text-center text-on-surface-variant/60 font-body-md">
+                  <td colSpan={7} className="py-20 text-center text-on-surface-variant/60 font-body-md">
                     Aucune commande trouvée
                   </td>
                 </tr>
               ) : (
-                orders.map((order) => (
-                  <tr key={order.id} className="hover:bg-surface-container-low/30 transition-colors group">
-                    <td className="px-8 py-6">
+                orders.map((order) => {
+                  const isSelected = selectedOrders.includes(order.id);
+                  return (
+                    <tr 
+                      key={order.id} 
+                      className={`transition-colors group ${isSelected ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-surface-container-low/30'}`}
+                    >
+                      <td className="px-6 py-6 text-center">
+                        <button
+                          type="button"
+                          onClick={() => toggleSelectOrder(order.id)}
+                          className="p-1 hover:bg-black/5 rounded transition-colors flex items-center justify-center mx-auto text-primary"
+                        >
+                          {isSelected ? (
+                            <CheckSquare className="w-4 h-4 text-primary" />
+                          ) : (
+                            <Square className="w-4 h-4 opacity-30 hover:opacity-100" />
+                          )}
+                        </button>
+                      </td>
+                      <td className="px-6 py-6">
                       <div className="space-y-1">
                         <div className="font-headline-md text-sm font-bold text-primary leading-none">#{order.id.slice(0, 8).toUpperCase()}</div>
                         <div className="text-[10px] font-label-md text-on-surface-variant uppercase tracking-wider">
@@ -301,7 +393,8 @@ export default function OrdersClient({ initialOrders }: { initialOrders: any[] }
                       </button>
                     </td>
                   </tr>
-                ))
+                );
+              })
               )}
             </tbody>
           </table>

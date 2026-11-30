@@ -1,11 +1,12 @@
 import Link from 'next/link';
+import { Logo } from '@/components/layout/Logo';
 
 export function Footer() {
   return (
     <footer className="w-full pt-20 pb-8 bg-surface-container border-t border-outline/10">
       <div className="max-w-[1280px] mx-auto px-5 md:px-16 grid grid-cols-1 md:grid-cols-4 gap-6">
         <div className="col-span-1 md:col-span-2">
-          <div className="font-headline-lg text-3xl text-primary mb-6">PANEL</div>
+          <div className="font-headline-lg text-3xl text-primary mb-6"><Logo /></div>
           <p className="font-body-md text-secondary max-w-sm mb-8">
             L'excellence de la gastronomie française à votre table. Des sauces d'exception pour des moments inoubliables.
           </p>

@@ -43,17 +43,19 @@ export function ProductCard({ product, layout = 'products' }: ProductCardProps) 
                 <div className="w-8 h-8 border-2 border-primary/20 border-t-primary rounded-full animate-spin" />
               </div>
             )}
-            <motion.img
-              initial={{ opacity: 0 }}
-              animate={{ opacity: imageLoaded ? 1 : 0 }}
-              onLoad={() => setImageLoaded(true)}
-              whileHover={{ scale: 1.1 }}
-              transition={{ duration: 0.6 }}
-              alt={product.name}
-              loading="lazy"
-              className="absolute inset-0 w-full h-full object-cover"
-              src={product.image_url}
-            />
+{product.image_url && (
+              <motion.img
+                initial={{ opacity: 0 }}
+                animate={{ opacity: imageLoaded ? 1 : 0 }}
+                onLoad={() => setImageLoaded(true)}
+                whileHover={{ scale: 1.1 }}
+                transition={{ duration: 0.6 }}
+                alt={product.name}
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover"
+                src={product.image_url || null}
+              />
+            )}
           </div>
           <div className="flex justify-between items-start mb-4">
             <div>
@@ -108,7 +110,7 @@ export function ProductCard({ product, layout = 'products' }: ProductCardProps) 
             alt={product.name}
             loading="lazy"
             className="w-full h-full object-cover"
-            src={product.image_url}
+            src={product.image_url || null}
           />
         </Link>
         <motion.button 
