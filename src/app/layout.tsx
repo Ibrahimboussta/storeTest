@@ -10,8 +10,8 @@ import Toasts from '@/components/ui/Toast';
 
 
 export const metadata: Metadata = {
-  title: "PANEL | Gastronomie d'Exception",
-  description: "L'art de la sauce, réinventé pour l'excellence.",
+  title: "ELLA SAC | Maroquinerie & Sacs d'Exception",
+  description: "Découvrez notre collection exclusive de sacs féminins alliant élégance et raffinement.",
 };
 
 export default function RootLayout({

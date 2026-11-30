@@ -33,18 +33,47 @@ export async function getFeaturedProducts(): Promise<any[]> {
 
 export async function getProductBySlug(slug: string): Promise<any> {
   const supabase = await createClient();
-  const { data: product, error } = await supabase
+  const decoded = decodeURIComponent(slug);
+
+  // Try direct match first
+  let { data: product } = await supabase
     .from('products')
     .select('*, categories(*)')
-    .eq('slug', slug)
+    .eq('slug', decoded)
     .single();
 
-  if (error) {
-    console.error('Error fetching product:', JSON.stringify(error, null, 2));
-    return null;
+  if (product) return product;
+
+  // Try encoded/raw slug match
+  if (decoded !== slug) {
+    const res = await supabase
+      .from('products')
+      .select('*, categories(*)')
+      .eq('slug', slug)
+      .single();
+    if (res.data) return res.data;
   }
 
-  return product as any;
+  // Fallback: ilike search or match without dashes/accents
+  const { data: allProducts } = await supabase
+    .from('products')
+    .select('*, categories(*)')
+    .limit(50);
+
+  if (allProducts) {
+    const normalize = (s: string) =>
+      decodeURIComponent(s)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+
+    const target = normalize(slug);
+    const matched = allProducts.find((p: any) => normalize(p.slug || p.name) === target);
+    if (matched) return matched;
+  }
+
+  return null;
 }
 
 export async function getCategories(): Promise<any[]> {

@@ -92,7 +92,13 @@ export default function AdminProductForm({ product, categories }: { product?: an
 
       const productData = {
         name,
-        slug: name.toLowerCase().trim().replace(/\s+/g, '-'),
+        slug: name
+          .toLowerCase()
+          .trim()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, ''),
         price,
         description,
         category_id: null,

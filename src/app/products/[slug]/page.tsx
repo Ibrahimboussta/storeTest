@@ -4,7 +4,8 @@ import ProductDetailsClient from './ProductDetailsClient';
 
 export default async function ProductDetailsPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
+  const decodedSlug = decodeURIComponent(slug);
+  const product = await getProductBySlug(decodedSlug) || await getProductBySlug(slug);
 
   if (!product) {
     notFound();
