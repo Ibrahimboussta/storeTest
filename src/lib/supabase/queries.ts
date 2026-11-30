@@ -32,11 +32,11 @@ export async function getFeaturedProducts(): Promise<any[]> {
 }
 
 export async function getProductBySlug(slug: string): Promise<any> {
-  const supabase = await createClient();
+  const supabase: any = await createClient();
   const decoded = decodeURIComponent(slug);
 
   // Try direct match first
-  let { data: product } = await supabase
+  const { data: product } = await supabase
     .from('products')
     .select('*, categories(*)')
     .eq('slug', decoded)
@@ -46,15 +46,15 @@ export async function getProductBySlug(slug: string): Promise<any> {
 
   // Try encoded/raw slug match
   if (decoded !== slug) {
-    const res = await supabase
+    const { data: rawProduct } = await supabase
       .from('products')
       .select('*, categories(*)')
       .eq('slug', slug)
       .single();
-    if (res.data) return res.data;
+    if (rawProduct) return rawProduct;
   }
 
-  // Fallback: ilike search or match without dashes/accents
+  // Fallback: match without dashes/accents
   const { data: allProducts } = await supabase
     .from('products')
     .select('*, categories(*)')
